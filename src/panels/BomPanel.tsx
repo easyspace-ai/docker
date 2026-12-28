@@ -4,7 +4,7 @@ import { Kv } from './shared';
 import { SectionTitle, FieldNote } from '../ui/fields';
 import { Badge } from '../ui/badge';
 
-/** 物料 · 报价面板：电气汇总 + BOM 明细 */
+/** 物料清单面板：电气汇总 + BOM 明细（单价与报价在「报价单」面板） */
 export function BomPanel(): React.ReactElement {
   const { der, pd } = usePack();
   const elec = der.elec;
@@ -44,7 +44,7 @@ export function BomPanel(): React.ReactElement {
           ))}
         </div>
       )}
-      <FieldNote>BOM 随电芯阵列、包覆件与走线实时计算；报价与导出在后续版本接入。</FieldNote>
+      <FieldNote>BOM 随电芯阵列、包覆件与走线实时计算；单价与报价在「报价单」面板填写，图纸 / 模型从顶栏「导出」下载。</FieldNote>
     </div>
   );
 }

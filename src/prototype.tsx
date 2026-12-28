@@ -13,7 +13,8 @@ import { Menu, MenuTrigger, MenuContent,MenuLabel, MenuItem, MenuCheckItem, Menu
 import { cn } from './ui/cn';
 import { useStore, DOC_STORAGE_KEY } from './doc/store';
 import { useDerived } from './doc/derive';
-import { toProject } from './io/project';
+import { toProject, fromProject } from './io/project';
+import { readShare, unpackShare } from './io/shareLink';
 import * as actions from './panels/exportActions';
 
 /**
@@ -91,6 +92,23 @@ export function PrototypeShell(): React.ReactElement {
     }, 600);
     return () => window.clearTimeout(id);
   }, [doc]);
+
+  // 打开分享链接：解包片段并替换当前工程（合并型号库），随后清掉地址栏 hash
+  React.useEffect(() => {
+    const ref = readShare(window.location.hash);
+    if (!ref) return;
+    void (async () => {
+      try {
+        const json = await unpackShare(ref.payload);
+        const d = fromProject(json);
+        useStore.getState().replaceDoc(d);
+        useStore.getState().mergeLibrary(d.library);
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch {
+        /* 片段损坏则沿用本地草稿 */
+      }
+    })();
+  }, []);
 
   // 主题同步到 <html> 的 .dark 类（craft 约定），保证 portal 到 body 的菜单 / 浮层也能拿到主题变量
   React.useEffect(() => {
@@ -332,6 +350,8 @@ export function PrototypeShell(): React.ReactElement {
               <MenuLabel>图纸</MenuLabel>
               <MenuItem onSelect={() => runAction(actions.exportDxf)}>箱体展开图 DXF</MenuItem>
               <MenuItem onSelect={() => runAction(actions.exportBom)}>物料清单 BOM（CSV）</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportWiring)}>接线示意图 SVG</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportPrint)}>铜排下料纸样 HTML</MenuItem>
               <MenuItem onSelect={() => runAction(actions.exportReport)}>工程报告（HTML / PDF）</MenuItem>
               <MenuSeparator />
               <MenuLabel>模型</MenuLabel>
@@ -339,11 +359,16 @@ export function PrototypeShell(): React.ReactElement {
               <MenuItem onSelect={() => runAction(() => actions.exportMesh('glb'))}>整机 GLB</MenuItem>
               <MenuItem onSelect={() => runAction(actions.exportStep)}>整机 STEP</MenuItem>
               <MenuItem onSelect={() => runAction(actions.exportPartsZip)}>分件打包 ZIP（STL + DXF + BOM）</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportKit)}>出车间包 ZIP（全套交付件）</MenuItem>
               <MenuSeparator />
               <MenuLabel>影像</MenuLabel>
               <MenuItem onSelect={() => runAction(actions.exportShot)}>当前视角截图 PNG</MenuItem>
               <MenuItem onSelect={() => runAction(actions.exportVideo)}>装配动画视频</MenuItem>
               <MenuItem onSelect={() => runAction(actions.exportGif)}>装配动画 GIF</MenuItem>
+              <MenuSeparator />
+              <MenuLabel>分享</MenuLabel>
+              <MenuItem onSelect={() => runAction(() => actions.shareProject(false))}>生成可编辑分享链接</MenuItem>
+              <MenuItem onSelect={() => runAction(() => actions.shareProject(true))}>生成只读链接（给客户看）</MenuItem>
             </MenuContent>
           </Menu>
         </header>

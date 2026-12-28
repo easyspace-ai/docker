@@ -99,14 +99,21 @@ export function readShareHash(hash: string): string | null {
 
 /** 复制到剪贴板（新版 API 不可用时退回 textarea + execCommand） */
 export async function copyText(text: string): Promise<boolean> {
+  let clipboardOk = false;
   try {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
+      // 超时兜底：部分非可信上下文下 writeText 的 Promise 既不 resolve 也不 reject，挂住不返回
+      await Promise.race([
+        navigator.clipboard.writeText(text).then(() => {
+          clipboardOk = true;
+        }),
+        new Promise((resolve) => window.setTimeout(resolve, 1200)),
+      ]);
     }
   } catch {
     /* 落到兜底 */
   }
+  if (clipboardOk) return true;
   try {
     const ta = document.createElement('textarea');
     ta.value = text;

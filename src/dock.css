@@ -246,6 +246,16 @@ body {
 .dp-preset-scope { font-style: normal; font-size: var(--fs-caption); color: var(--text-tertiary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1px 6px; }
 .dp-preset-tags { font-style: normal; font-size: var(--fs-caption); color: var(--text-tertiary); }
 
+.dp-quote-rows { display: flex; flex-direction: column; gap: 8px; }
+.dp-quote-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border-subtle); }
+.dp-quote-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dp-quote-main b { font-size: var(--fs-label); }
+.dp-quote-main em { font-style: normal; font-size: var(--fs-caption); color: var(--text-tertiary); }
+.dp-quote-main span { font-size: var(--fs-caption); color: var(--text-secondary); }
+.dp-quote-price { display: flex; align-items: center; gap: 6px; }
+.dp-quote-input { width: 84px; }
+.dp-quote-price em { font-style: normal; font-size: var(--fs-caption); color: var(--text-tertiary); white-space: nowrap; }
+
 /* 清单卡片 */
 .dp-list { display: flex; flex-direction: column; gap: 8px; }
 .dp-list-item {

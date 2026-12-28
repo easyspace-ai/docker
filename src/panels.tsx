@@ -12,6 +12,8 @@ import { ViewportPanel } from './panels/ViewportPanel';
 import { ElectricalPanel } from './panels/ElectricalPanel';
 import { PresetPanel } from './panels/PresetPanel';
 import { ReferencePanel } from './panels/ReferencePanel';
+import { TypeLibraryPanel } from './panels/TypeLibraryPanel';
+import { QuotePanel } from './panels/QuotePanel';
 
 interface StudioParams {
   onOpen?: (id: string) => void;
@@ -76,7 +78,9 @@ export const DOCK_COMPONENTS: Record<string, React.FunctionComponent<IDockviewPa
   flatview: ViewPanel,
   outline: OutlinePanel,
   bom: BomPanel,
+  quote: QuotePanel,
   electrical: ElectricalPanel,
   preset: PresetPanel,
   reference: ReferencePanel,
+  typelib: TypeLibraryPanel,
 };

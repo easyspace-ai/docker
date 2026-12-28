@@ -14,6 +14,8 @@ import {
   Gauge,
   Bookmark,
   FolderOpen,
+  BatteryCharging,
+  Calculator,
 } from 'lucide-react';
 
 /**
@@ -85,6 +87,15 @@ export const PANELS: PanelMeta[] = [
     defaultOpen: true,
   },
   {
+    id: 'typelib',
+    title: '型号库',
+    icon: BatteryCharging,
+    group: '设计',
+    position: { direction: 'below', referencePanel: 'cells' },
+    initialHeight: 220,
+    defaultOpen: false,
+  },
+  {
     id: 'controller',
     title: '控制器',
     icon: Settings2,
@@ -148,7 +159,7 @@ export const PANELS: PanelMeta[] = [
   },
   {
     id: 'bom',
-    title: '物料 · 报价',
+    title: '物料清单',
     icon: ReceiptText,
     group: '数据',
     position: { direction: 'below', referencePanel: 'outline' },
@@ -156,11 +167,20 @@ export const PANELS: PanelMeta[] = [
     defaultOpen: false,
   },
   {
+    id: 'quote',
+    title: '报价单',
+    icon: Calculator,
+    group: '数据',
+    position: { direction: 'below', referencePanel: 'bom' },
+    initialHeight: 260,
+    defaultOpen: false,
+  },
+  {
     id: 'electrical',
     title: '电气校核',
     icon: Gauge,
     group: '数据',
-    position: { direction: 'below', referencePanel: 'bom' },
+    position: { direction: 'below', referencePanel: 'quote' },
     initialHeight: 240,
     defaultOpen: false,
   },
