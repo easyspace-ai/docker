@@ -207,6 +207,12 @@ body {
 .dp-num-box { display: flex; align-items: center; gap: 6px; }
 .dp-unit { font-style: normal; font-size: var(--fs-caption); color: var(--text-tertiary); width: 28px; }
 .dp-field { width: 132px; }
+.dp-section-title { margin: 6px 0 -2px; font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.06em; color: var(--text-tertiary); text-transform: uppercase; }
+.dp-note { font-size: var(--fs-label-sm); color: var(--text-tertiary); line-height: 1.5; }
+.dp-note-bad { color: var(--destructive-text); }
+.dp-note-warn { color: var(--info-text); }
+.dp-note-ok { color: var(--success-text); }
+.dp-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* 清单卡片 */
 .dp-list { display: flex; flex-direction: column; gap: 8px; }
@@ -226,6 +232,41 @@ body {
 .dp-empty { color: var(--text-disabled); font-size: var(--fs-label-sm); padding: 18px 8px; text-align: center; }
 .dp-note { margin: 2px 0 0; font-size: var(--fs-label-sm); color: var(--text-tertiary); line-height: 1.6; }
 
+/* 只读键值汇总 */
+.dp-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding: 4px 0; }
+.dp-kv-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dp-kv-row span { font-size: var(--fs-caption); color: var(--text-tertiary); }
+.dp-kv-row b { font-size: var(--fs-label); color: var(--text); font-weight: 500; }
+
+/* 自检问题列表 */
+.dp-issues { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 6px; }
+.dp-issues li { font-size: var(--fs-label-sm); color: var(--destructive-text); line-height: 1.5; }
+
+/* 六向余量徽章 */
+.dp-clr-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dp-clr {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  background: var(--surface-raised); font-size: var(--fs-label-sm); color: var(--text);
+}
+.dp-clr i { font-style: normal; color: var(--text-tertiary); }
+.dp-clr.bad { color: var(--destructive-text); border-color: var(--destructive-border); }
+.dp-clr.warn { color: var(--info-text); border-color: var(--info-border); }
+
+/* 干涉对行（可点击） */
+.dp-colli-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  padding: 9px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  background: var(--surface-raised); text-align: left; font-size: var(--fs-label-sm); color: var(--text);
+}
+.dp-colli-row span { min-width: 0; }
+.dp-colli-row b { color: var(--destructive-text); white-space: nowrap; }
+
+/* BOM 数量列 */
+.dp-list-qty { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.dp-list-qty b { font-size: var(--fs-label); color: var(--text); font-weight: 600; }
+.dp-list-qty span { font-size: var(--fs-caption); color: var(--text-tertiary); }
+
 /* ── 主 3D Studio 占位 ─────────────────────────────────────── */
 .dp-studio {
   position: relative;
@@ -234,6 +275,20 @@ body {
   background:
     radial-gradient(130% 100% at 50% 0%, var(--surface-raised) 0%, var(--surface-paper) 46%, var(--surface-navigator) 100%);
   overflow: hidden;
+}
+.vp-host { position: absolute; inset: 0; }
+.vp-host canvas { display: block; }
+.dp-studio-quick {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  z-index: 5;
 }
 .dp-studio-grid {
   position: absolute;
@@ -323,6 +378,7 @@ body {
 .dp-status-left { display: flex; align-items: center; gap: 7px; }
 .dp-status-dot { width: 7px; height: 7px; border-radius: 50%; }
 .dp-status-dot.ok { background: var(--success-raw); }
+.dp-status-dot.bad { background: var(--destructive-raw); }
 .dp-sep { width: 1px; height: 12px; background: var(--border-subtle); }
 
 /* ── 命令面板（⌘K） ────────────────────────────────────────── */

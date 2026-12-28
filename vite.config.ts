@@ -7,6 +7,8 @@ export default defineConfig(({ command }) => ({
   base: command === 'build' ? './' : '/',
   plugins: [react(), tailwindcss()],
   server: { port: 5178, host: '127.0.0.1' },
+  // STEP 解析 Worker 内部动态 import occt，需要 ES 格式才能分包
+  worker: { format: 'es' },
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1200,

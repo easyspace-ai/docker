@@ -1,5 +1,5 @@
 {
-  "name": "dock-layout-prototype",
+  "name": "packforge",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -17,15 +17,23 @@
     "clsx": "^2.1.1",
     "dockview": "^8.11.1",
     "dockview-react": "^8.11.1",
+    "earcut": "^3.0.1",
+    "gifenc": "^1.0.3",
+    "immer": "^10.1.1",
     "lucide-react": "^1.96.0",
+    "occt-import-js": "^0.0.23",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.171.0",
+    "zustand": "^5.0.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/earcut": "^2.1.4",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.171.0",
     "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.7.2",

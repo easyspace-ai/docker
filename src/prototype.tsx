@@ -11,6 +11,8 @@ import { Badge } from './ui/badge';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/tooltip';
 import { Menu, MenuTrigger, MenuContent,MenuLabel, MenuCheckItem, MenuSeparator } from './ui/menu';
 import { cn } from './ui/cn';
+import { useStore } from './doc/store';
+import { useDerived } from './doc/derive';
 
 /**
  * VSCode 式可停靠布局骨架原型。
@@ -41,7 +43,7 @@ function addDefaultPanels(api: DockviewApi, studioParams: Record<string, unknown
     api.addPanel({
       id: meta.id,
       title: meta.title,
-      component: meta.kind,
+      component: meta.id,
       params: meta.id === 'studio' ? { ...meta.params, ...studioParams } : meta.params,
       position: meta.position,
       initialWidth: meta.initialWidth,
@@ -63,6 +65,12 @@ export function PrototypeShell(): React.ReactElement {
   const [theme, setTheme] = React.useState<Theme>(initTheme);
   const [query, setQuery] = React.useState('');
   const commandInputRef = React.useRef<HTMLInputElement>(null);
+
+  const docName = useStore((s) => s.doc.name) ?? '';
+  const rename = useStore((s) => s.rename);
+  const der = useDerived();
+  const elec = der.elec;
+  const hasIssue = der.collisions.length > 0 || der.problems.length > 0;
 
   // 主题同步到 <html> 的 .dark 类（craft 约定），保证 portal 到 body 的菜单 / 浮层也能拿到主题变量
   React.useEffect(() => {
@@ -104,7 +112,7 @@ export function PrototypeShell(): React.ReactElement {
     api.addPanel({
       id: meta.id,
       title: meta.title,
-      component: meta.kind,
+      component: meta.id,
       params: meta.params,
       position: meta.position,
       initialWidth: meta.initialWidth,
@@ -222,7 +230,7 @@ export function PrototypeShell(): React.ReactElement {
             <b>PACKFORGE</b>
             <em>Dock 布局原型</em>
           </div>
-          <Input className="dp-title" defaultValue="未命名电池包" spellCheck={false} />
+          <Input className="dp-title" value={docName} spellCheck={false} onChange={(e) => rename(e.target.value)} />
           <div className="dp-spacer" />
 
           <Menu>
@@ -291,21 +299,21 @@ export function PrototypeShell(): React.ReactElement {
 
         <footer className="dp-status">
           <span className="dp-status-left">
-            <i className="dp-status-dot ok" />
+            <i className={cn('dp-status-dot', hasIssue ? 'bad' : 'ok')} />
             就绪 · 已打开 {openCount} 个面板
           </span>
           <div className="dp-spacer" />
-          <span>24 芯</span>
+          <span>{elec.cellCount} 芯</span>
           <i className="dp-sep" />
-          <span>24S1P</span>
+          <span>{elec.series}S{elec.parallel}P</span>
           <i className="dp-sep" />
-          <span>76.8V</span>
+          <span>{elec.voltage.toFixed(1)}V</span>
           <i className="dp-sep" />
-          <span>102Ah</span>
+          <span>{elec.capacityAh}Ah</span>
           <i className="dp-sep" />
-          <span>1.2 kWh</span>
+          <span>{elec.energyKwh.toFixed(2)} kWh</span>
           <i className="dp-sep" />
-          <Badge variant="ok">无干涉</Badge>
+          <Badge variant={hasIssue ? 'bad' : 'ok'}>{hasIssue ? '有干涉 / 问题' : '无干涉'}</Badge>
         </footer>
       </div>
 
