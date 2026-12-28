@@ -5,11 +5,15 @@ import {
   LayoutGrid,
   Settings2,
   Route,
-  Layers,
+ Layers,
   Map,
   FileText,
   List,
   ReceiptText,
+  Eye,
+  Gauge,
+  Bookmark,
+  FolderOpen,
 } from 'lucide-react';
 
 /**
@@ -44,6 +48,24 @@ export const PANELS: PanelMeta[] = [
     icon: Box,
     group: '视图',
     defaultOpen: true,
+  },
+  {
+    id: 'viewport',
+    title: '显示 · 视角',
+    icon: Eye,
+    group: '视图',
+    position: { direction: 'right', referencePanel: 'studio' },
+    initialWidth: 260,
+    defaultOpen: false,
+  },
+  {
+    id: 'reference',
+    title: '参考件',
+    icon: FolderOpen,
+    group: '视图',
+    position: { direction: 'below', referencePanel: 'viewport' },
+    initialHeight: 200,
+    defaultOpen: false,
   },
   {
     id: 'enclosure',
@@ -89,6 +111,14 @@ export const PANELS: PanelMeta[] = [
     defaultOpen: false,
   },
   {
+    id: 'preset',
+    title: '预设',
+    icon: Bookmark,
+    group: '设计',
+    position: { direction: 'within', referencePanel: 'wrap' },
+    defaultOpen: false,
+  },
+  {
     id: 'topview',
     title: '俯视排布',
     icon: Map,
@@ -123,6 +153,15 @@ export const PANELS: PanelMeta[] = [
     group: '数据',
     position: { direction: 'below', referencePanel: 'outline' },
     initialHeight: 220,
+    defaultOpen: false,
+  },
+  {
+    id: 'electrical',
+    title: '电气校核',
+    icon: Gauge,
+    group: '数据',
+    position: { direction: 'below', referencePanel: 'bom' },
+    initialHeight: 240,
     defaultOpen: false,
   },
 ];

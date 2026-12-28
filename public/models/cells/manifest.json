@@ -1,0 +1,158 @@
+[
+ {
+  "id": "eve-280",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 283
+ },
+ {
+  "id": "eve-314",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 269
+ },
+ {
+  "id": "eve-230",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 277
+ },
+ {
+  "id": "eve-105",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 245
+ },
+ {
+  "id": "catl-302",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 289
+ },
+ {
+  "id": "catl-100",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 253
+ },
+ {
+  "id": "lishen-202",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 281
+ },
+ {
+  "id": "lishen-100",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 248
+ },
+ {
+  "id": "calb-180",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 286
+ },
+ {
+  "id": "ganfeng-100",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 250
+ },
+ {
+  "id": "hik-280",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 289
+ },
+ {
+  "id": "rep-280",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 290
+ },
+ {
+  "id": "pouch-50",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 249
+ },
+ {
+  "id": "pouch-100",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 248
+ },
+ {
+  "id": "pouch-30",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 250
+ },
+ {
+  "id": "blade-960",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 180
+ },
+ {
+  "id": "blade-600",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 188
+ },
+ {
+  "id": "pris-50-lfp",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 250
+ },
+ {
+  "id": "pris-100-lfp",
+  "verts": 1548,
+  "faces": 1218,
+  "kb": 261
+ },
+ {
+  "id": "cyl-18650",
+  "verts": 656,
+  "faces": 500,
+  "kb": 93
+ },
+ {
+  "id": "cyl-21700",
+  "verts": 656,
+  "faces": 500,
+  "kb": 90
+ },
+ {
+  "id": "cyl-26650",
+  "verts": 656,
+  "faces": 500,
+  "kb": 91
+ },
+ {
+  "id": "cyl-32700",
+  "verts": 656,
+  "faces": 500,
+  "kb": 90
+ },
+ {
+  "id": "cyl-32140",
+  "verts": 656,
+  "faces": 500,
+  "kb": 95
+ },
+ {
+  "id": "cyl-4680",
+  "verts": 656,
+  "faces": 500,
+  "kb": 88
+ },
+ {
+  "id": "cyl-18650-lfp",
+  "verts": 656,
+  "faces": 500,
+  "kb": 97
+ }
+]

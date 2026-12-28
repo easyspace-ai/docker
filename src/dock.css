@@ -213,6 +213,38 @@ body {
 .dp-note-warn { color: var(--info-text); }
 .dp-note-ok { color: var(--success-text); }
 .dp-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dp-view-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.dp-view-grid > button { width: 100%; }
+.dp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-label-sm); }
+.dp-table th,
+.dp-table td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--border-subtle); }
+.dp-table th:first-child,
+.dp-table td:first-child { text-align: left; }
+.dp-table th { color: var(--text-tertiary); font-weight: 600; }
+.dp-table td.best { background: color-mix(in srgb, var(--success-raw) 14%, transparent); color: var(--success-text); font-weight: 600; }
+
+.dp-muted { color: var(--text-tertiary); font-size: var(--fs-label-sm); }
+.dp-chip-head { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
+.dp-chip-head span { font-size: var(--fs-caption); color: var(--text-tertiary); }
+.dp-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.dp-chip {
+  border: 1px solid var(--border-subtle);
+ background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-label-sm);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.dp-chip.on { background: var(--accent-tint); border-color: var(--accent-solid); color: var(--accent-text); }
+.dp-chip-mini { border: none; background: transparent; color: var(--text-tertiary); font-size: var(--fs-label-sm); cursor: pointer; padding: 2px 4px; }
+.dp-chip-mini:hover { color: var(--text-secondary); }
+.dp-preset-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.dp-preset-group { font-size: var(--fs-caption); color: var(--text-tertiary); margin: 6px 0 2px; }
+.dp-preset-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.dp-preset-name { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-label); }
+.dp-preset-scope { font-style: normal; font-size: var(--fs-caption); color: var(--text-tertiary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1px 6px; }
+.dp-preset-tags { font-style: normal; font-size: var(--fs-caption); color: var(--text-tertiary); }
 
 /* 清单卡片 */
 .dp-list { display: flex; flex-direction: column; gap: 8px; }

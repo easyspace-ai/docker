@@ -1,7 +1,9 @@
 import React from 'react';
 import { Viewport, type GizmoDir } from './Viewport';
+import { registerViewport } from './viewportBridge';
 import { useStore } from '../doc/store';
 import { derive } from '../doc/derive';
+import { loadRef } from '../io/refStore';
 
 /**
  * 主 3D 视口：封装 Three.js Viewport 实例生命周期，
@@ -98,6 +100,7 @@ export function StudioViewport(): React.ReactElement {
     });
 
     vpRef.current = vp;
+    registerViewport(vp);
     const st = useStore.getState();
     vp.setDoc(st.doc, derive(st.doc));
     vp.setSelection(st.selected);
@@ -109,6 +112,17 @@ export function StudioViewport(): React.ReactElement {
     vp.setExplode(st.doc.view.explode);
     fittedRef.current = true;
     setTimeout(() => vp.fitView(), 60);
+
+    // 参考件从 IndexedDB 恢复（刷新后自动挂回，不必重新解析 STEP）
+    void loadRef()
+      .then(async (rec) => {
+        if (!rec) return;
+        const v = vpRef.current;
+        if (!v) return;
+        const r = await v.importReferenceGLB(rec.glb, rec.meta.name);
+        if (r) v.setReferenceScale(rec.meta.scale || 1);
+      })
+      .catch(() => undefined);
 
     const unsub = useStore.subscribe((s, prev) => {
       const v = vpRef.current;
@@ -141,6 +155,7 @@ export function StudioViewport(): React.ReactElement {
       ro.disconnect();
       unsub();
       vp.dispose();
+      registerViewport(null);
       vpRef.current = null;
     };
   }, []);

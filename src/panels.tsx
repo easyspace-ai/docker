@@ -8,6 +8,10 @@ import { WiringPanel } from './panels/WiringPanel';
 import { WrapPanel } from './panels/WrapPanel';
 import { OutlinePanel } from './panels/OutlinePanel';
 import { BomPanel } from './panels/BomPanel';
+import { ViewportPanel } from './panels/ViewportPanel';
+import { ElectricalPanel } from './panels/ElectricalPanel';
+import { PresetPanel } from './panels/PresetPanel';
+import { ReferencePanel } from './panels/ReferencePanel';
 
 interface StudioParams {
   onOpen?: (id: string) => void;
@@ -62,6 +66,7 @@ function ViewPanel(props: IDockviewPanelProps<{ kind: 'top' | 'flat' }>): React.
 
 export const DOCK_COMPONENTS: Record<string, React.FunctionComponent<IDockviewPanelProps>> = {
   studio: StudioPanel,
+  viewport: ViewportPanel,
   enclosure: EnclosurePanel,
   cells: CellsPanel,
   controller: ControllerPanel,
@@ -71,4 +76,7 @@ export const DOCK_COMPONENTS: Record<string, React.FunctionComponent<IDockviewPa
   flatview: ViewPanel,
   outline: OutlinePanel,
   bom: BomPanel,
+  electrical: ElectricalPanel,
+  preset: PresetPanel,
+  reference: ReferencePanel,
 };

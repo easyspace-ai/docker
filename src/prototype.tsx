@@ -1,7 +1,7 @@
 import React from 'react';
 import { DockviewReact } from 'dockview-react';
 import type { DockviewApi, DockviewReadyEvent } from 'dockview-react';
-import { Command, Search, X, PanelLeftOpen, Sun, Moon } from 'lucide-react';
+import { Command, Search, X, PanelLeftOpen, Sun, Moon, Undo, Redo } from 'lucide-react';
 import { DOCK_COMPONENTS } from './panels';
 import { PANELS, PANEL_MAP } from './registry';
 import type { PanelMeta } from './registry';
@@ -9,10 +9,12 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/tooltip';
-import { Menu, MenuTrigger, MenuContent,MenuLabel, MenuCheckItem, MenuSeparator } from './ui/menu';
+import { Menu, MenuTrigger, MenuContent,MenuLabel, MenuItem, MenuCheckItem, MenuSeparator } from './ui/menu';
 import { cn } from './ui/cn';
-import { useStore } from './doc/store';
+import { useStore, DOC_STORAGE_KEY } from './doc/store';
 import { useDerived } from './doc/derive';
+import { toProject } from './io/project';
+import * as actions from './panels/exportActions';
 
 /**
  * VSCode 式可停靠布局骨架原型。
@@ -68,9 +70,27 @@ export function PrototypeShell(): React.ReactElement {
 
   const docName = useStore((s) => s.doc.name) ?? '';
   const rename = useStore((s) => s.rename);
+  const doc = useStore((s) => s.doc);
+  const hint = useStore((s) => s.hint);
+  const undo = useStore((s) => s.undo);
+  const redo = useStore((s) => s.redo);
+  const canUndo = useStore((s) => s.past.length > 0);
+  const canRedo = useStore((s) => s.future.length > 0);
   const der = useDerived();
   const elec = der.elec;
   const hasIssue = der.collisions.length > 0 || der.problems.length > 0;
+
+  // 自动保存：工程变化后防抖 600ms 写回本地草稿
+  React.useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        localStorage.setItem(DOC_STORAGE_KEY, toProject(doc));
+      } catch {
+        /* 配额溢出忽略 */
+      }
+    }, 600);
+    return () => window.clearTimeout(id);
+  }, [doc]);
 
   // 主题同步到 <html> 的 .dark 类（craft 约定），保证 portal 到 body 的菜单 / 浮层也能拿到主题变量
   React.useEffect(() => {
@@ -118,6 +138,19 @@ export function PrototypeShell(): React.ReactElement {
       initialWidth: meta.initialWidth,
       initialHeight: meta.initialHeight,
     });
+  }, []);
+
+  /** 执行导出动作，结果提示落到状态栏 hint */
+  const runAction = React.useCallback((fn: () => string | Promise<string>): void => {
+    const push = (msg: string) => useStore.getState().setHint(msg);
+    try {
+      const r = fn();
+      void Promise.resolve(r)
+        .then(push)
+        .catch((e: unknown) => push(e instanceof Error ? e.message : String(e)));
+    } catch (e) {
+      push(e instanceof Error ? e.message : String(e));
+    }
   }, []);
 
   const quickOpen = React.useCallback((): { id: string; title: string }[] => {
@@ -233,6 +266,23 @@ export function PrototypeShell(): React.ReactElement {
           <Input className="dp-title" value={docName} spellCheck={false} onChange={(e) => rename(e.target.value)} />
           <div className="dp-spacer" />
 
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" onClick={undo} disabled={!canUndo} aria-label="撤销">
+                <Undo size={15} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>撤销</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" onClick={redo} disabled={!canRedo} aria-label="重做">
+                <Redo size={15} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>重做</TooltipContent>
+          </Tooltip>
+
           <Menu>
             <MenuTrigger asChild>
               <Button variant="secondary" size="md">
@@ -273,8 +323,29 @@ export function PrototypeShell(): React.ReactElement {
             </TooltipTrigger>
             <TooltipContent>{theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}</TooltipContent>
           </Tooltip>
-          <Button variant="ghost">保存</Button>
-          <Button variant="primary">导出</Button>
+          <Button variant="ghost" onClick={() => runAction(actions.saveProject)}>保存</Button>
+          <Menu>
+            <MenuTrigger asChild>
+              <Button variant="primary">导出</Button>
+            </MenuTrigger>
+            <MenuContent>
+              <MenuLabel>图纸</MenuLabel>
+              <MenuItem onSelect={() => runAction(actions.exportDxf)}>箱体展开图 DXF</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportBom)}>物料清单 BOM（CSV）</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportReport)}>工程报告（HTML / PDF）</MenuItem>
+              <MenuSeparator />
+              <MenuLabel>模型</MenuLabel>
+              <MenuItem onSelect={() => runAction(() => actions.exportMesh('stl'))}>整机 STL</MenuItem>
+              <MenuItem onSelect={() => runAction(() => actions.exportMesh('glb'))}>整机 GLB</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportStep)}>整机 STEP</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportPartsZip)}>分件打包 ZIP（STL + DXF + BOM）</MenuItem>
+              <MenuSeparator />
+              <MenuLabel>影像</MenuLabel>
+              <MenuItem onSelect={() => runAction(actions.exportShot)}>当前视角截图 PNG</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportVideo)}>装配动画视频</MenuItem>
+              <MenuItem onSelect={() => runAction(actions.exportGif)}>装配动画 GIF</MenuItem>
+            </MenuContent>
+          </Menu>
         </header>
 
         <div className="dp-body">
@@ -300,7 +371,7 @@ export function PrototypeShell(): React.ReactElement {
         <footer className="dp-status">
           <span className="dp-status-left">
             <i className={cn('dp-status-dot', hasIssue ? 'bad' : 'ok')} />
-            就绪 · 已打开 {openCount} 个面板
+            {hint || `就绪 · 已打开 ${openCount} 个面板`}
           </span>
           <div className="dp-spacer" />
           <span>{elec.cellCount} 芯</span>

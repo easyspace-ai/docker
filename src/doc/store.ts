@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { ALL_PRESET_FIELDS, PRESET_FIELD_LABEL, applyEnclosureGroups, applyPackGroups, onlyShellFields, presetFields } from '../domain/preset';
 import { mergeLibrary as mergeLibraryPure } from '../io/libStore';
+import { fromProject, toProject } from '../io/project';
 import type { CellType, Doc, ElecCheck, Enclosure, ExtBay, Pack, Part, PartKind, PoleRef, Preset, PresetField, Route, ViewState } from './types';
 import { activePack, createBlankDoc, createDoc, createPack, normalizePack, packOf, typeOf } from './defaults';
 import { autoFitEnclosure, fitCheck } from '../domain/enclosure';
@@ -153,6 +154,19 @@ export interface Store {
 }
 
 const PRESET_KEY = 'packforge.presets.v2';
+const DOC_KEY = 'packforge.doc.v3';
+export const DOC_STORAGE_KEY = DOC_KEY;
+
+/** 启动时从本地草稿恢复；损坏或无草稿时回退默认 demo 工程 */
+function loadInitialDoc(): Doc {
+  try {
+    const saved = localStorage.getItem(DOC_KEY);
+    if (saved) return fromProject(saved);
+  } catch {
+    /* 忽略损坏缓存 */
+  }
+  return createDoc();
+}
 
 function loadPresets(): Preset[] {
   try {
@@ -263,7 +277,7 @@ function relayout(pack: Pack, type: CellType, cols: number, rows: number, gap: n
 
 export const useStore = create<Store>()(
   immer((set, get) => ({
-    doc: createDoc(),
+    doc: loadInitialDoc(),
     past: [],
     future: [],
     rev: 0,
