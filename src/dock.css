@@ -1,0 +1,378 @@
+/* ══════════════════════════════════════════════════════════════
+   PACKFORGE · Dock 布局原型 —— 视觉体系移植自 craft-agents-oss
+   Tailwind v4：theme + utilities（不引 preflight，避免重置 dockview）
+   主题：`.dark` 类挂在 <html>；色板 / 表面 / 文字 / 圆角 / 阴影 / 动效
+   全部来自 ./styles/tokens.css，基础件材质来自 ./styles/base.css。
+   独立样式，不引用主应用 styles.css，避免污染现有应用。
+   ══════════════════════════════════════════════════════════════ */
+
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+
+@source "./**/*.{ts,tsx}";
+
+/* ── 根壳层 ─────────────────────────────────────────────────── */
+html,
+body,
+#dock-root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--surface-navigator);
+  color: var(--text);
+  font-family: var(--font-default);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dp-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-navigator);
+  color: var(--text);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  overflow: hidden;
+}
+
+/* ── 顶栏 ─────────────────────────────────────────────────── */
+.dp-top {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--surface-navigator);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.dp-brand { display: flex; align-items: center; gap: 9px; flex: none; }
+.dp-logo {
+  width: 19px;
+  height: 19px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent-solid), var(--accent-text));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-accent) 22%, transparent);
+}
+.dp-brand b {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.dp-brand em {
+  font-style: normal;
+  font-size: var(--fs-caption);
+  color: var(--text-tertiary);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.dp-title { height: var(--h-control); min-width: 160px; max-width: 320px; }
+.dp-top > button { flex: none; white-space: nowrap; }
+.dp-spacer { flex: 1 1 auto; min-width: 4px; }
+.dp-kbd {
+  margin-left: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+  border-radius: var(--radius-xs);
+  padding: 0 5px;
+}
+
+/* ── 主体：活动条 + dock 区 ────────────────────────────────── */
+.dp-body { flex: 1; min-height: 0; display: flex; }
+
+.dp-activity {
+  flex: none;
+  width: 180px;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--surface-navigator);
+  overflow-y: auto;
+  padding: 8px;
+}
+.dp-activity-group { margin-bottom: 12px; }
+.dp-activity-label {
+  display: block;
+  font-size: var(--fs-label-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+  padding: 0 8px 6px;
+}
+.dp-activity-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: var(--row-sidebar);
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  text-align: left;
+  transition: background-color var(--dur-micro) var(--ease-out-subtle),
+    color var(--dur-micro) var(--ease-out-subtle);
+}
+.dp-activity-btn svg { flex: none; }
+.dp-activity-btn em { font-style: normal; font-size: var(--fs-label); flex: 1 1 auto; }
+.dp-activity-btn:hover { background: var(--fill-hover); color: var(--text); }
+.dp-activity-btn .dp-activity-state { margin-left: auto; }
+
+/* 已打开：透明无底，仅当前激活项填色 + 指示条 */
+.dp-activity-btn.on { color: var(--text); }
+/* 当前激活：强调浅底 + 强调指示条 + 强调图标/文字 */
+.dp-activity-btn.active {
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+.dp-activity-btn.active::before { background: var(--accent-solid); }
+.dp-activity-btn.active svg { color: var(--accent-solid); }
+
+/* 状态小点 */
+.dp-state-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid var(--border-control);
+}
+.dp-state-dot.on { background: var(--accent-solid); border-color: var(--accent-solid); }
+
+.dp-main { flex: 1; min-width: 0; position: relative; }
+.dp-dockview { position: absolute; inset: 0; }
+
+/* ── dockview 主题覆盖（浅色 = :root，深色 = .dark） ─────────── */
+.dp-dockview {
+  --dv-group-view-background-color: var(--surface-paper);
+  --dv-tabs-and-actions-container-background-color: var(--surface-navigator);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--surface-paper);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--surface-paper);
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-tab-divider-color: var(--border-subtle);
+  --dv-activegroup-visiblepanel-tab-color: var(--text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--text-tertiary);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--text-secondary);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--text-disabled);
+  --dv-separator-border: var(--border-subtle);
+  --dv-paneview-header-border-color: var(--border-subtle);
+  --dv-icon-hover-background-color: var(--accent-tint);
+  --dv-edge-dock-indicator-color: var(--accent-solid);
+  --dv-sash-color: var(--border-subtle);
+  --dv-active-sash-color: var(--accent-solid);
+  --dv-tabs-and-actions-container-height: 36px;
+  --dv-spacing-padding: 0;
+  --dv-tab-border-radius: 0;
+  --dv-group-view-background: var(--surface-paper);
+}
+
+/* 组内未选中标签：透明底 + hover 浅填充 */
+.dp-dockview .dv-tab.dv-inactive-tab:hover {
+  background: var(--fill-hover);
+}
+
+/* 开关（switch-track / switch-thumb）尺寸与材质全部沿用 ./styles/base.css 的 craft 原版定义，此处不再覆盖 */
+
+/* ── 面板通用 ───────────────────────────────────────────────── */
+.dp-panel {
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--card-pad);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface-paper);
+}
+
+/* 属性表单：标签左列、输入右列，基线对齐 */
+.dp-rows { display: flex; flex-direction: column; gap: 12px; }
+.dp-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 38px;
+}
+.dp-lbl { color: var(--text); font-size: var(--fs-label); font-weight: 500; }
+.dp-num-box { display: flex; align-items: center; gap: 6px; }
+.dp-unit { font-style: normal; font-size: var(--fs-caption); color: var(--text-tertiary); width: 28px; }
+.dp-field { width: 132px; }
+
+/* 清单卡片 */
+.dp-list { display: flex; flex-direction: column; gap: 8px; }
+.dp-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+.dp-list-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; padding: 0; border: none; }
+.dp-list-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dp-list-main b { font-size: var(--fs-label); color: var(--text); font-weight: 500; }
+.dp-list-main em { font-style: normal; font-size: var(--fs-label-sm); color: var(--text-tertiary); }
+.dp-empty { color: var(--text-disabled); font-size: var(--fs-label-sm); padding: 18px 8px; text-align: center; }
+.dp-note { margin: 2px 0 0; font-size: var(--fs-label-sm); color: var(--text-tertiary); line-height: 1.6; }
+
+/* ── 主 3D Studio 占位 ─────────────────────────────────────── */
+.dp-studio {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  background:
+    radial-gradient(130% 100% at 50% 0%, var(--surface-raised) 0%, var(--surface-paper) 46%, var(--surface-navigator) 100%);
+  overflow: hidden;
+}
+.dp-studio-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
+}
+.dp-studio-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  padding: 16px 56px 16px 24px;
+}
+.dp-studio-badge {
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--accent-text);
+  border: 1px solid var(--accent-tint-strong);
+  border-radius: var(--radius-sm);
+  padding: 4px 11px;
+  background: var(--accent-tint);
+}
+.dp-studio-center h2 { margin: 6px 0 0; font-size: var(--fs-copy-lg); font-weight: 600; letter-spacing: var(--tracking-copy); color: var(--text); }
+.dp-studio-center p { margin: 0; font-size: var(--fs-label); color: var(--text-tertiary); }
+.dp-studio-hint { font-size: var(--fs-label-sm) !important; color: var(--text-disabled) !important; }
+.dp-studio-quick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; }
+.dp-studio-quick-label { font-size: var(--fs-caption); color: var(--text-disabled); }
+.dp-quick-chip {
+  height: var(--h-control);
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: var(--fs-label);
+  font-family: var(--font-default);
+  box-shadow: var(--elev-1);
+  transition: background-color var(--dur-micro) var(--ease-out-subtle), color var(--dur-micro) var(--ease-out-subtle);
+}
+.dp-quick-chip:hover { border-color: var(--accent-tint-strong); color: var(--text); background: var(--accent-tint); }
+.dp-studio-nav { position: absolute; top: 12px; right: 12px; }
+.dp-studio-nav button {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-family: var(--font-default);
+  font-weight: 500;
+  box-shadow: var(--elev-1);
+}
+.dp-studio-nav button:hover { background: var(--fill-hover); color: var(--text); }
+
+/* ── 2D 视图占位 ────────────────────────────────────────────── */
+.dp-view { align-items: stretch; }
+.dp-view-svg { width: 100%; flex: 1; min-height: 120%; }
+.dp-view-svg .v-line { stroke: var(--border-strong); }
+.dp-view-svg .v-cell { fill: var(--surface-raised); stroke: var(--accent-tint-strong); }
+.dp-view-svg .v-ok { stroke: var(--success-raw); }
+.dp-view-svg .v-warn { stroke: var(--info-raw); }
+
+/* ── 状态栏 ────────────────────────────────────────────────── */
+.dp-status {
+  flex: none;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-navigator);
+  color: var(--text-tertiary);
+  font-size: var(--fs-label-sm);
+  font-variant-numeric: tabular-nums;
+}
+.dp-status-left { display: flex; align-items: center; gap: 7px; }
+.dp-status-dot { width: 7px; height: 7px; border-radius: 50%; }
+.dp-status-dot.ok { background: var(--success-raw); }
+.dp-sep { width: 1px; height: 12px; background: var(--border-subtle); }
+
+/* ── 命令面板（⌘K） ────────────────────────────────────────── */
+.dp-cmd-mask {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--scrim);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14vh;
+}
+.dp-cmd {
+  width: min(520px, 92vw);
+  background: var(--surface-floating);
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elev-2);
+  overflow: hidden;
+}
+.dp-cmd-head { display: flex; align-items: center; gap: 9px; padding: 12px 12px 8px; }
+.dp-cmd-search { color: var(--text-tertiary); flex: none; }
+.dp-cmd-input { height: var(--h-control-lg); }
+.dp-cmd-close {
+  flex: none;
+  width: var(--h-control);
+  height: var(--h-control);
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dp-cmd-close:hover { background: var(--fill-hover); color: var(--text); }
+.dp-cmd-list { max-height: 320px; overflow-y: auto; padding: 4px 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.dp-cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--row-menu);
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  font: inherit;
+}
+.dp-cmd-item:hover { background: var(--fill-hover); color: var(--text); }
+.dp-cmd-title { flex: 1 1 auto; font-size: var(--fs-label); }
+.dp-cmd-group { font-size: var(--fs-caption); color: var(--text-disabled); }
